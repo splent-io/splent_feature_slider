@@ -13,6 +13,10 @@ recursive-include src/splent_io/splent_feature_slider/assets *.woff *.woff2 *.tt
 # Build inputs, never shipped.
 prune src/splent_io/splent_feature_slider/assets/node_modules
 
+# Seed images: imported into the media library by the seeder, so they must
+# ship inside the wheel just like the assets tree.
+recursive-include src/splent_io/splent_feature_slider/seed_media *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico
+
 # Jinja templates (feature views + hook fragments)
 recursive-include src/splent_io/splent_feature_slider/templates *.html
 

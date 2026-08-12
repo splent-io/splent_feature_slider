@@ -43,8 +43,8 @@ translations = []
 docker     = []
 
 [tool.splent.contract.requires]
-features = []
-features_optional = ["media"]
+features = ["media"]
+features_manual = ["media"]
 env_vars = []
 signals  = []
 
