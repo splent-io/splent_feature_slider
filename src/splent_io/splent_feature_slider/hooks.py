@@ -13,12 +13,16 @@ admin-editable settings read by config_store.get_config().
 from flask import render_template, request, url_for
 from markupsafe import Markup
 
+from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.services.service_locator import service_proxy
+from splent_io.splent_feature_slider.routes import PANEL_ROLES
 
 
 def slider_admin_link():
     """Sidebar entry for the slide manager (the WP-plugin pattern)."""
+    if not has_role(*PANEL_ROLES):
+        return ""
     active = (
         "active"
         if request.endpoint and request.endpoint.startswith("slider.admin")

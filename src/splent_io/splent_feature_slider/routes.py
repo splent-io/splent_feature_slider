@@ -6,10 +6,14 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import login_required
 
 from splent_io.splent_feature_slider import slider_bp
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
+
+
+# Only the panel's accounts manage this content, staff included (as in media).
+PANEL_ROLES = ("admin", "staff")
 
 
 def _slider_service():
@@ -78,14 +82,14 @@ def _form_to_data(form):
 # ADMIN — slides
 # =====================================================================
 @slider_bp.route("/admin/slider", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     slides = _slider_service().all_slides()
     return render_template("slider/admin/list.html", slides=slides)
 
 
 @slider_bp.route("/admin/slider/new", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
@@ -96,7 +100,7 @@ def admin_new():
 
 
 @slider_bp.route("/admin/slider/<int:slide_id>/edit", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_edit(slide_id):
     service = _slider_service()
     slide = service.get(slide_id)
@@ -113,7 +117,7 @@ def admin_edit(slide_id):
 
 
 @slider_bp.route("/admin/slider/<int:slide_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(slide_id):
     service = _slider_service()
     slide = service.get(slide_id)
