@@ -10,6 +10,7 @@ link follows it.
 import re
 
 import pytest
+from flask import Flask
 from flask_login import login_user
 
 from splent_framework.db import db
@@ -18,6 +19,8 @@ from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_slider import slider_bp
 from splent_io.splent_feature_slider.models import Slide
+
+PACKAGE = "splent_io.splent_feature_slider"
 
 
 # What each admin POST leaves in the database, given the state before and
@@ -134,14 +137,25 @@ def _request(test_client, endpoint, ids):
 
 
 def _served_routes(app):
-    """(method, rule) for every rule the blueprint serves."""
-    prefix = f"{slider_bp.name}."
-    return {
-        (method, rule.rule)
-        for rule in app.url_map.iter_rules()
-        if rule.endpoint.startswith(prefix)
-        for method in rule.methods - {"HEAD", "OPTIONS"}
-    }
+    """(method, rule) for every rule the views of this feature serve.
+
+    A view belongs to the feature when its function lives in the feature's
+    package. A refinement that adds routes to the blueprint through
+    extends.routes brings views of its own package, which its own suite
+    classifies. The one route of the blueprint whose function lives in the
+    framework is the asset route, which serves this feature's files.
+    """
+    served = set()
+    for rule in app.url_map.iter_rules():
+        module = getattr(app.view_functions[rule.endpoint], "__module__", "") or ""
+        if (
+            module == PACKAGE
+            or module.startswith(PACKAGE + ".")
+            or rule.endpoint == f"{slider_bp.name}.assets"
+        ):
+            for method in rule.methods - {"HEAD", "OPTIONS"}:
+                served.add((method, rule.rule))
+    return served
 
 
 def test_every_route_is_classified(test_client):
@@ -157,6 +171,25 @@ def test_every_route_is_classified(test_client):
     assert all(rule.startswith("/admin") for _method, rule in gated)
     assert not any(rule.startswith("/admin") for _method, rule in PUBLIC_ROUTES)
     assert _served_routes(test_client.application) == gated | set(PUBLIC_ROUTES)
+
+
+def test_a_route_a_refinement_adds_is_left_to_its_own_suite():
+    """A view of another package on this blueprint is not classified here.
+
+    The package name starts the same way as this one, as a refinement's
+    often does, so only the package itself and its modules count.
+    """
+    app = Flask(__name__)
+    app.register_blueprint(slider_bp)
+
+    def refined():
+        return ""
+
+    refined.__module__ = PACKAGE + "_refined.routes"
+    app.add_url_rule("/slider-refined", f"{slider_bp.name}.refined", refined)
+    served = _served_routes(app)
+    assert ("GET", "/slider-refined") not in served
+    assert ("GET", "/admin/slider") in served
 
 
 @pytest.mark.parametrize("route", sorted(PUBLIC_ROUTES), ids=" ".join)
