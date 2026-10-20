@@ -28,10 +28,20 @@ accounts only. Any other signed-in account gets 403, and a visitor who is
 not signed in is sent to the login page. The carousel settings follow the
 settings panel, which opens to admins only.
 
-A product cannot change these roles. No setting reads them, and a
-refinement can override the templates and the hooks but not the gate on
-these routes, so opening the screens to another role takes a change to this
-feature.
+The roles are `PANEL_ROLES` in `routes.py`. No setting changes them, and a
+refinement cannot replace these views, because a route it adds may not
+repeat one of theirs. Another feature can decide for these screens instead
+by registering an access policy for the prefix `slider.admin` with
+`register_access_policy` (splent_framework 1.20.0), for example to let a
+group of accounts manage only this section. The policy answers True to let
+an account in, False to refuse it, or None to leave the decision to the
+roles. The sidebar link follows the roles alone, so an account a policy lets
+in opens the screens by their address.
+
+The `staff` role opens every panel screen that asks for `PANEL_ROLES`, not
+only this one, so give it to an account trusted with all of them. An
+account meant to manage only this section keeps the `user` role and gets in
+through a policy.
 
 ## Use it in a product
 
