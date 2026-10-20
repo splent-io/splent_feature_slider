@@ -1,11 +1,11 @@
 """Template hooks for splent_feature_slider.
 
-* ``layout.authenticated_sidebar`` — admin sidebar link to the slide manager.
-* ``layout.hero`` — renders the public carousel above the page content.
+* ``layout.authenticated_sidebar`` draws the sidebar link to the slide manager.
+* ``layout.hero`` renders the public carousel above the page content.
 
 The carousel's CSS and JS are NOT injected here: they are declared through the
 asset registry (in __init__.init_feature) so the shell loads them in a
-deduplicated, deterministic order — same pattern as the skins. The carousel
+deduplicated, deterministic order, the same pattern as the skins. The carousel
 markup is config-driven (overlay / autoplay / interval / caption colour) via the
 admin-editable settings read by config_store.get_config().
 """
@@ -20,8 +20,12 @@ from splent_io.splent_feature_slider.routes import PANEL_ROLES
 
 
 def slider_admin_link():
-    """Sidebar entry for the slide manager (the WP-plugin pattern)."""
-    if not has_role(*PANEL_ROLES):
+    """Sidebar entry for the slide manager (the WP-plugin pattern).
+
+    Drawn for the accounts the screen lets in. Asking with the endpoint the
+    link opens makes it follow an access policy another feature registers.
+    """
+    if not has_role(*PANEL_ROLES, endpoint="slider.admin_index"):
         return ""
     active = (
         "active"
@@ -43,7 +47,7 @@ def slider_hero():
 
     Scope-aware: by default (scope="home") it renders only on the homepage;
     "all" renders it on every public page. Behaviour comes from the framework's
-    declarative settings schema (get_config) — no per-feature config module.
+    declarative settings schema (get_config), with no config module of its own.
     """
     from splent_framework.settings.settings_schema import get_config
 

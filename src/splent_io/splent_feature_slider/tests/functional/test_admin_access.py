@@ -2,14 +2,19 @@
 
 The admin screens only asked for a login, so any registered account could
 add, change and delete the slides of the homepage carousel, and the sidebar
-offered the link to everyone. The carousel itself stays public.
+offered the link to everyone. The carousel itself stays public. Another
+feature can decide for these screens with an access policy, and the sidebar
+link follows it.
 """
 
 import re
 
 import pytest
+from flask_login import login_user
 
 from splent_framework.db import db
+from splent_framework.decorators.decorators import register_access_policy
+from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_slider import slider_bp
 from splent_io.splent_feature_slider.models import Slide
@@ -69,11 +74,31 @@ def _account(test_client, email, role):
         return user.id
 
 
-def _sign_in(test_client, role):
-    user_id = _account(test_client, f"{role}-slider@example.com", role)
+def _sign_in_as(test_client, user_id):
     with test_client.session_transaction() as session:
         session["_user_id"] = str(user_id)
         session["_fresh"] = True
+
+
+def _sign_in(test_client, role):
+    _sign_in_as(test_client, _account(test_client, f"{role}-slider@example.com", role))
+
+
+def _sidebar_link(test_client, user_id):
+    from splent_io.splent_feature_slider.hooks import slider_admin_link
+
+    with test_client.application.test_request_context():
+        login_user(db.session.get(User, user_id))
+        return slider_admin_link()
+
+
+@pytest.fixture(autouse=True)
+def _own_gate(no_access_policies):
+    """Each test checks this feature's own gate, with no access policy.
+
+    The policies other features registered at startup come back when the
+    test ends, and a test that registers one does it inside this fixture.
+    """
 
 
 def _content(test_client):
@@ -180,15 +205,8 @@ def test_the_panel_roles_get_in(test_client, endpoint, role):
 
 
 def _sidebar_link_for(test_client, role):
-    from flask_login import login_user
-
-    from splent_io.splent_feature_auth.models import User
-    from splent_io.splent_feature_slider.hooks import slider_admin_link
-
     user_id = _account(test_client, f"sidebar-{role}-slider@example.com", role)
-    with test_client.application.test_request_context():
-        login_user(db.session.get(User, user_id))
-        return slider_admin_link()
+    return _sidebar_link(test_client, user_id)
 
 
 def test_the_sidebar_link_is_hidden_from_a_plain_account(test_client):
@@ -198,3 +216,29 @@ def test_the_sidebar_link_is_hidden_from_a_plain_account(test_client):
 @pytest.mark.parametrize("role", ALLOWED_ROLES)
 def test_the_sidebar_link_is_shown_to_the_panel_roles(test_client, role):
     assert "/admin/slider" in _sidebar_link_for(test_client, role)
+
+
+def test_an_access_policy_decides_for_the_screens_and_the_link(
+    test_client, no_access_policies
+):
+    editor_id = _account(test_client, "editor-slider@example.com", "user")
+    staff_id = _account(test_client, "staff-kept-out-slider@example.com", "staff")
+
+    def homepage_editors(user, endpoint, view_args):
+        if user.id == editor_id:
+            return True
+        if user.id == staff_id:
+            return False
+        return None
+
+    register_access_policy("slider.admin", homepage_editors)
+
+    # A plain account the policy lets in opens the screen and sees the link.
+    assert "/admin/slider" in _sidebar_link(test_client, editor_id)
+    _sign_in_as(test_client, editor_id)
+    assert test_client.get("/admin/slider").status_code == 200
+
+    # A staff account the policy refuses gets 403 and no link.
+    assert _sidebar_link(test_client, staff_id) == ""
+    _sign_in_as(test_client, staff_id)
+    assert test_client.get("/admin/slider").status_code == 403

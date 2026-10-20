@@ -22,26 +22,33 @@ settings panel at `/admin/settings/slider`.
 
 ## Access
 
-The carousel is public. The screens under `/admin/slider` open to accounts
-with the `admin` or `staff` role, and the sidebar shows their link to those
-accounts only. Any other signed-in account gets 403, and a visitor who is
-not signed in is sent to the login page. The carousel settings follow the
-settings panel, which opens to admins only.
+The screens under `/admin/slider` open for the accounts whose role is
+`admin` or `staff`, the same pair the admin dashboard lets in. Any other
+signed-in account gets 403 and does not see the Slider link in the sidebar,
+and an anonymous visitor is sent to log in. The carousel stays open to
+everyone. Its settings at `/admin/settings/slider` belong to the settings
+panel, which opens to admins only.
 
-The roles are `PANEL_ROLES` in `routes.py`. No setting changes them, and a
-refinement cannot replace these views, because a route it adds may not
-repeat one of theirs. Another feature can decide for these screens instead
-by registering an access policy for the prefix `slider.admin` with
-`register_access_policy` (splent_framework 1.20.0), for example to let a
-group of accounts manage only this section. The policy answers True to let
-an account in, False to refuse it, or None to leave the decision to the
-roles. The sidebar link follows the roles alone, so an account a policy lets
-in opens the screens by their address.
+There is no setting for these roles, and a refinement cannot replace the
+views that check them, because it may add routes to this feature but never
+replace one of its own. Another feature can decide for these screens with an
+access policy registered for the prefix `slider.admin`
+(`register_access_policy`, splent_framework 1.20.0). The framework asks the
+policy before the roles. It answers True to let an account in, False to
+refuse it, or None to leave the decision to the roles, and the sidebar link
+follows the same answer. That is the way to let a group of accounts manage
+only this section, for example the people who look after the homepage,
+without giving them a panel role. The policy does not open the carousel
+settings, which stay with the settings panel.
+See [Access control](https://docs.splent.io/framework/access-control).
 
-The `staff` role opens every panel screen that asks for `PANEL_ROLES`, not
-only this one, so give it to an account trusted with all of them. An
-account meant to manage only this section keeps the `user` role and gets in
-through a policy.
+Without such a feature, give the person's account the staff role. Staff
+opens every panel screen that asks for `PANEL_ROLES`, not only this one, so
+a person who should manage nothing but the slides needs a policy instead.
+
+```bash
+splent feature:auth set-role someone@example.com staff
+```
 
 ## Use it in a product
 
