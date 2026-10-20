@@ -21,11 +21,12 @@ def _seed_image(filename, title=""):
 
 class SplentFeatureSliderSeeder(BaseSeeder):
     def run(self):
-        # The old-site homepage hero: a two-image background slideshow with a
-        # single title/caption overlay. Same copy on both slides.
+        # A two-image background slideshow with a single title and caption
+        # overlay, the same copy on both slides. The media titles say what
+        # each photo shows and name no organisation.
         slides = [
-            ("lab-group-photo.jpeg", "DiversoLab group photo", 1),
-            ("etsii-building.jpg", "ETSII building, Universidad de Sevilla", 2),
+            ("lab-group-photo.jpeg", "Group photo", 1),
+            ("etsii-building.jpg", "University building", 2),
         ]
         data = []
         for filename, media_title, order in slides:
