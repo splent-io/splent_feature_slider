@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   block-slider — full-width homepage carousel.
+   block-slider, the full-width homepage carousel.
    Token-driven: every colour/radius comes from the theme's --brand-* custom
    properties, so a skin restyles it for free. Loaded via the layout.head hook
    on top of the theme's public.css.

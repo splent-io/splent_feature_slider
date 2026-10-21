@@ -1,4 +1,4 @@
-/* block-slider — homepage carousel behaviour.
+/* block-slider, the homepage carousel behaviour.
  * Served as an asset (declared via register_asset, loaded deferred by the
  * shell). Initialises every .block-slider once, reading its behaviour from
  * data-* attributes set by the admin-configurable settings:

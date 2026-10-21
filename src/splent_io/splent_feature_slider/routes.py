@@ -31,8 +31,8 @@ def _media_images():
 
 def _media_for(slide):
     """Picker images, guaranteeing the slide's CURRENT image is selectable even
-    if it dropped out of list_recent() — otherwise editing would silently clear
-    the image on save."""
+    if it dropped out of list_recent(), since otherwise editing would silently
+    clear the image on save."""
     media = _media_images()
     if slide is not None and slide.media is not None:
         if all(m.id != slide.media.id for m in media):
@@ -41,7 +41,7 @@ def _media_for(slide):
 
 
 def _safe_link(href):
-    """Allow only safe link targets — blocks javascript:/data: (stored XSS),
+    """Allow only safe link targets, blocking javascript:/data: (stored XSS),
     since the link is rendered into a public <a href> for every visitor."""
     href = (href or "").strip()
     low = href.lower()
@@ -79,7 +79,7 @@ def _form_to_data(form):
 
 
 # =====================================================================
-# ADMIN — slides
+# ADMIN, the slides
 # =====================================================================
 @slider_bp.route("/admin/slider", methods=["GET"])
 @role_required(*PANEL_ROLES)
