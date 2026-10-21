@@ -26,8 +26,8 @@ The screens under `/admin/slider` open for the accounts whose role is
 `admin` or `staff`, the same pair the admin dashboard lets in. Any other
 signed-in account gets 403 and does not see the Slider link in the sidebar,
 and an anonymous visitor is sent to log in. The carousel stays open to
-everyone. Its settings at `/admin/settings/slider` belong to the settings
-panel, which opens to admins only.
+everyone, signed in or not. Its settings at `/admin/settings/slider` belong
+to the settings panel, which opens to admins only.
 
 There is no setting for these roles, and a refinement cannot replace the
 views that check them, because it may add routes to this feature but never
