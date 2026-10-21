@@ -22,6 +22,10 @@ from splent_io.splent_feature_slider.models import Slide
 
 PACKAGE = "splent_io.splent_feature_slider"
 
+# What every feature's package name starts with. A view from such a package
+# other than this one belongs to another feature, such as a refinement.
+FEATURES = "splent_io.splent_feature_"
+
 
 # What each admin POST leaves in the database, given the state before and
 # after it (see _state) and the ids _content() created.
@@ -137,22 +141,22 @@ def _request(test_client, endpoint, ids):
 
 
 def _served_routes(app):
-    """(method, rule) for every rule the views of this feature serve.
+    """(method, rule) for every rule this feature serves.
 
-    A view belongs to the feature when its function lives in the feature's
-    package. A refinement that adds routes to the blueprint through
-    extends.routes brings views of its own package, which its own suite
-    classifies. The one route of the blueprint whose function lives in the
-    framework is the asset route, which serves this feature's files.
+    A rule is the feature's when its endpoint is on the feature's blueprint
+    or its view lives in the feature's package, so the blueprint's assets
+    route, whose view is the framework's, is classified too. A view from
+    another feature's package is left out even on this blueprint, because a
+    refinement adds routes there through extends.routes and its own suite
+    classifies them.
     """
     served = set()
     for rule in app.url_map.iter_rules():
         module = getattr(app.view_functions[rule.endpoint], "__module__", "") or ""
-        if (
-            module == PACKAGE
-            or module.startswith(PACKAGE + ".")
-            or rule.endpoint == f"{slider_bp.name}.assets"
-        ):
+        own_module = module == PACKAGE or module.startswith(PACKAGE + ".")
+        on_blueprint = rule.endpoint.startswith(f"{slider_bp.name}.")
+        another_feature = module.startswith(FEATURES) and not own_module
+        if (on_blueprint or own_module) and not another_feature:
             for method in rule.methods - {"HEAD", "OPTIONS"}:
                 served.add((method, rule.rule))
     return served
@@ -173,23 +177,64 @@ def test_every_route_is_classified(test_client):
     assert _served_routes(test_client.application) == gated | set(PUBLIC_ROUTES)
 
 
-def test_a_route_a_refinement_adds_is_left_to_its_own_suite():
-    """A view of another package on this blueprint is not classified here.
+def _bare_app():
+    """An app with nothing but this blueprint.
 
-    The package name starts the same way as this one, as a refinement's
-    often does, so only the package itself and its modules count.
+    The tests that build one ask for the product's test_app first, so the
+    feature's routes are on the blueprint before a second app registers it.
+    Registered first, the blueprint would refuse the routes the product
+    adds when it starts.
     """
     app = Flask(__name__)
     app.register_blueprint(slider_bp)
+    return app
 
-    def refined():
+
+def _add_view(app, rule, endpoint, module):
+    """Serve ``rule`` under ``endpoint`` with a view that ``module`` defines."""
+
+    def view():
         return ""
 
-    refined.__module__ = PACKAGE + "_refined.routes"
-    app.add_url_rule("/slider-refined", f"{slider_bp.name}.refined", refined)
+    view.__module__ = module
+    app.add_url_rule(rule, endpoint, view)
+
+
+@pytest.mark.usefixtures("test_app")
+def test_a_route_a_refinement_adds_is_left_to_its_own_suite():
+    """A view of another feature's package on this blueprint is left out.
+
+    Its endpoint is the blueprint's, and its package name starts the same
+    way as this one, as a refinement's often does, so neither makes it this
+    feature's. The feature's own routes stay in.
+    """
+    app = _bare_app()
+    _add_view(
+        app, "/slider-refined", f"{slider_bp.name}.refined", PACKAGE + "_refined.routes"
+    )
     served = _served_routes(app)
     assert ("GET", "/slider-refined") not in served
     assert ("GET", "/admin/slider") in served
+
+
+@pytest.mark.usefixtures("test_app")
+def test_a_rule_counts_for_its_blueprint_or_for_its_package():
+    """The other views on this blueprint and this package's views count.
+
+    The blueprint's assets route serves this feature's files although its
+    view is the framework's, and so would any view on the blueprint that no
+    other feature brings. A view of this package registered under another
+    blueprint's endpoint is still this feature's.
+    """
+    app = _bare_app()
+    _add_view(
+        app, "/slider-shared", f"{slider_bp.name}.shared", "splent_framework.views"
+    )
+    _add_view(app, "/slider-elsewhere", "elsewhere.view", PACKAGE + ".routes")
+    served = _served_routes(app)
+    assert ("GET", f"/{slider_bp.name}/<subfolder>/<path:filename>") in served
+    assert ("GET", "/slider-shared") in served
+    assert ("GET", "/slider-elsewhere") in served
 
 
 @pytest.mark.parametrize("route", sorted(PUBLIC_ROUTES), ids=" ".join)
