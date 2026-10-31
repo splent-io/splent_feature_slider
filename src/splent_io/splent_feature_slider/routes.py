@@ -9,11 +9,9 @@ from flask import (
 
 from splent_io.splent_feature_slider import slider_bp
 from splent_framework.decorators.decorators import role_required
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
-
-
-# Only the panel's accounts manage this content, staff included (as in media).
-PANEL_ROLES = ("admin", "staff")
+from flask_babel import gettext as _
 
 
 def _slider_service():
@@ -94,7 +92,7 @@ def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
         _slider_service().create(**data)
-        flash("Slide created.", "success")
+        flash(_("Slide created."), "success")
         return redirect(url_for("slider.admin_index"))
     return render_template("slider/admin/form.html", slide=None, media=_media_for(None))
 
@@ -109,7 +107,7 @@ def admin_edit(slide_id):
     if request.method == "POST":
         data = _form_to_data(request.form)
         service.update(slide, **data)
-        flash("Slide updated.", "success")
+        flash(_("Slide updated."), "success")
         return redirect(url_for("slider.admin_index"))
     return render_template(
         "slider/admin/form.html", slide=slide, media=_media_for(slide)
@@ -124,5 +122,5 @@ def admin_delete(slide_id):
     if slide is None:
         abort(404)
     service.delete(slide)
-    flash("Slide deleted.", "success")
+    flash(_("Slide deleted."), "success")
     return redirect(url_for("slider.admin_index"))
