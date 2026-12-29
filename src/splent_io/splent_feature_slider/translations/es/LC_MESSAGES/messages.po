@@ -1,0 +1,89 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: splent_feature_slider\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "(optional URL)"
+msgstr "(dirección opcional)"
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "Back to slider"
+msgstr "Volver al carrusel"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Caption"
+msgstr "Texto"
+
+msgid "Choose slide"
+msgstr "Elegir diapositiva"
+
+msgid "Create the first slide"
+msgstr "Crear la primera diapositiva"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit slide"
+msgstr "Editar diapositiva"
+
+msgid "Hidden"
+msgstr "Oculto"
+
+msgid "Highlights"
+msgstr "Destacados"
+
+msgid "Image"
+msgstr "Imagen"
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "New slide"
+msgstr "Nueva diapositiva"
+
+msgid "Next slide"
+msgstr "Diapositiva siguiente"
+
+msgid "No slides yet."
+msgstr "Todavía no hay diapositivas."
+
+msgid "Optional subtitle"
+msgstr "Subtítulo opcional"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Pick an image from the media library."
+msgstr "Elige una imagen de la biblioteca de medios."
+
+msgid "Previous slide"
+msgstr "Diapositiva anterior"
+
+msgid "Save slide"
+msgstr "Guardar diapositiva"
+
+msgid "Shown over the image"
+msgstr "Sale sobre la imagen"
+
+msgid "Slider"
+msgstr "Carrusel"
+
+msgid "Slides shown in the homepage carousel."
+msgstr "Las diapositivas del carrusel de la portada."
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Title"
+msgstr "Título"

@@ -1,12 +1,12 @@
 {% extends "base_template.html" %}
 {% from "media/_picker.html" import media_picker %}
 
-{% block title %}{{ 'Edit slide' if slide else 'New slide' }}{% endblock %}
+{% block title %}{{ _('Edit slide') if slide else _('New slide') }}{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
-    <h1 class="h3 mb-0">{{ 'Edit slide' if slide else 'New slide' }}</h1>
-    <a href="{{ url_for('slider.admin_index') }}" class="btn btn-outline-secondary">← Back to slider</a>
+    <h1 class="h3 mb-0">{{ _('Edit slide') if slide else _('New slide') }}</h1>
+    <a href="{{ url_for('slider.admin_index') }}" class="btn btn-outline-secondary">← {{ _('Back to slider') }}</a>
 </div>
 
 {{ flashes() }}
@@ -16,42 +16,42 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-8">
-                <label class="form-label">Title</label>
-                <input name="title" class="form-control" value="{{ slide.title if slide else '' }}"
-                       placeholder="Shown over the image">
+                <label class="form-label" for="title">{{ _('Title') }}</label>
+                <input id="title" name="title" class="form-control" value="{{ slide.title if slide else '' }}"
+                       placeholder="{{ _('Shown over the image') }}">
             </div>
             <div class="col-md-4">
-                <label class="form-label">Order</label>
-                <input name="order" type="number" class="form-control" value="{{ slide.order if slide else 0 }}">
+                <label class="form-label" for="order">{{ _('Order') }}</label>
+                <input id="order" name="order" type="number" class="form-control" value="{{ slide.order if slide else 0 }}">
             </div>
             <div class="col-12">
-                <label class="form-label">Caption</label>
-                <textarea name="caption" class="form-control" rows="2"
-                          placeholder="Optional subtitle">{{ slide.caption if slide else '' }}</textarea>
+                <label class="form-label" for="caption">{{ _('Caption') }}</label>
+                <textarea id="caption" name="caption" class="form-control" rows="2"
+                          placeholder="{{ _('Optional subtitle') }}">{{ slide.caption if slide else '' }}</textarea>
             </div>
             <div class="col-md-8">
-                <label class="form-label">Link <span class="text-muted">(optional URL)</span></label>
-                <input name="link" class="form-control" value="{{ slide.link if slide else '' }}"
+                <label class="form-label" for="link">{{ _('Link') }} <span class="text-muted">{{ _('(optional URL)') }}</span></label>
+                <input id="link" name="link" class="form-control" value="{{ slide.link if slide else '' }}"
                        placeholder="https://…">
             </div>
             <div class="col-md-4 d-flex align-items-end">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="active" id="active"
                            {{ 'checked' if (slide.active if slide else True) else '' }}>
-                    <label class="form-check-label" for="active">Active</label>
+                    <label class="form-check-label" for="active">{{ _('Active') }}</label>
                 </div>
             </div>
 
             <div class="col-12">
-                <label class="form-label">Image</label>
-                <p class="text-muted small mb-2">Pick an image from the media library.</p>
+                <label class="form-label">{{ _('Image') }}</label>
+                <p class="text-muted small mb-2">{{ _('Pick an image from the media library.') }}</p>
                 {{ media_picker("media_id", slide.media_id if slide else None, media) }}
             </div>
         </div>
     </div>
     <div class="card-footer text-end">
-        <a href="{{ url_for('slider.admin_index') }}" class="btn btn-link text-muted">Cancel</a>
-        <button class="btn btn-primary" type="submit">Save slide</button>
+        <a href="{{ url_for('slider.admin_index') }}" class="btn btn-link text-muted">{{ _('Cancel') }}</a>
+        <button class="btn btn-primary" type="submit">{{ _('Save slide') }}</button>
     </div>
 </form>
 {% endblock %}

@@ -11,6 +11,7 @@ admin-editable settings read by config_store.get_config().
 """
 
 from flask import render_template, request, url_for
+from flask_babel import gettext as _
 from markupsafe import Markup
 
 from splent_framework.decorators.decorators import has_role
@@ -36,7 +37,7 @@ def slider_admin_link():
         f'<li class="sidebar-item {active}">'
         f'<a class="sidebar-link" href="{url_for("slider.admin_index")}">'
         '<i class="align-middle" data-feather="image"></i> '
-        '<span class="align-middle">Slider</span>'
+        f'<span class="align-middle">{_("Slider")}</span>'
         "</a>"
         "</li>"
     )

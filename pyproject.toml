@@ -37,7 +37,7 @@ commands   = ["hello"]
 hooks      = ["layout.authenticated_sidebar", "layout.hero"]
 services   = ["SliderService"]
 signals    = []
-translations = []
+translations = ["es"]
 docker     = []
 
 [tool.splent.contract.provides.commands_help]

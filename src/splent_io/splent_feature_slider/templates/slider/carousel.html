@@ -3,7 +3,7 @@
          style="--slider-caption-color: {{ cfg.caption_color }};"
          data-autoplay="{{ '1' if cfg.autoplay else '0' }}"
          data-interval="{{ cfg.interval }}"
-         aria-roledescription="carousel" aria-label="Highlights">
+         aria-roledescription="carousel" aria-label="{{ _('Highlights') }}">
     <div class="block-slider__track">
         {% for slide in slides %}
         <div class="block-slider__slide{% if loop.first %} is-active{% endif %}"
@@ -32,21 +32,21 @@
 
     {% if slides | length > 1 %}
     <button class="block-slider__arrow block-slider__arrow--prev" type="button"
-            data-slider-prev aria-label="Previous slide">
+            data-slider-prev aria-label="{{ _('Previous slide') }}">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
     </button>
     <button class="block-slider__arrow block-slider__arrow--next" type="button"
-            data-slider-next aria-label="Next slide">
+            data-slider-next aria-label="{{ _('Next slide') }}">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
     </button>
 
-    <div class="block-slider__dots" role="tablist" aria-label="Choose slide">
+    <div class="block-slider__dots" role="tablist" aria-label="{{ _('Choose slide') }}">
         {% for slide in slides %}
         <button class="block-slider__dot{% if loop.first %} is-active{% endif %}" type="button"
                 data-slider-dot="{{ loop.index0 }}" role="tab"

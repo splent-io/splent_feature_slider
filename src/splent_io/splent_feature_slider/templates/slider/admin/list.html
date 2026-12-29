@@ -1,14 +1,14 @@
 {% extends "base_template.html" %}
 
-{% block title %}Slider{% endblock %}
+{% block title %}{{ _('Slider') }}{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
     <div>
-        <h1 class="h3 mb-0">Slider</h1>
-        <p class="text-muted mb-0">Slides shown in the homepage carousel.</p>
+        <h1 class="h3 mb-0">{{ _('Slider') }}</h1>
+        <p class="text-muted mb-0">{{ _('Slides shown in the homepage carousel.') }}</p>
     </div>
-    <a href="{{ url_for('slider.admin_new') }}" class="btn btn-primary">+ New slide</a>
+    <a href="{{ url_for('slider.admin_new') }}" class="btn btn-primary">+ {{ _('New slide') }}</a>
 </div>
 
 {{ flashes() }}
@@ -19,11 +19,11 @@
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
-                    <th style="width:90px">Image</th>
-                    <th>Title</th>
-                    <th style="width:110px">Status</th>
-                    <th style="width:80px" class="text-end">Order</th>
-                    <th style="width:160px" class="text-end">Actions</th>
+                    <th style="width:90px">{{ _('Image') }}</th>
+                    <th>{{ _('Title') }}</th>
+                    <th style="width:110px">{{ _('Status') }}</th>
+                    <th style="width:80px" class="text-end">{{ _('Order') }}</th>
+                    <th style="width:160px" class="text-end">{{ _('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,14 +47,14 @@
                     </td>
                     <td>
                         {% if slide.active %}
-                        <span class="badge bg-success">Active</span>
+                        <span class="badge bg-success">{{ _('Active') }}</span>
                         {% else %}
-                        <span class="badge bg-secondary">Hidden</span>
+                        <span class="badge bg-secondary">{{ _('Hidden') }}</span>
                         {% endif %}
                     </td>
                     <td class="text-end">{{ slide.order }}</td>
                     <td class="text-end">
-                        <a href="{{ url_for('slider.admin_edit', slide_id=slide.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a href="{{ url_for('slider.admin_edit', slide_id=slide.id) }}" class="btn btn-sm btn-outline-primary">{{ _('Edit') }}</a>
                         {{ delete_button(url_for('slider.admin_delete', slide_id=slide.id), slide.title) }}
                     </td>
                 </tr>
@@ -64,8 +64,8 @@
     </div>
     {% else %}
     <div class="card-body text-center text-muted py-5">
-        <p class="mb-3">No slides yet.</p>
-        <a href="{{ url_for('slider.admin_new') }}" class="btn btn-primary">+ Create the first slide</a>
+        <p class="mb-3">{{ _('No slides yet.') }}</p>
+        <a href="{{ url_for('slider.admin_new') }}" class="btn btn-primary">+ {{ _('Create the first slide') }}</a>
     </div>
     {% endif %}
 </div>
