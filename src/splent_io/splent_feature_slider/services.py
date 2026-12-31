@@ -12,18 +12,13 @@ class SliderService(BaseService):
 
     def active_slides(self):
         """Active slides that still have an image, in display order."""
-        slides = (
-            Slide.query.filter_by(active=True)
-            .order_by(Slide.order.asc(), Slide.id.asc())
-            .all()
-        )
-        return [s for s in slides if s.media is not None]
+        return [s for s in self.repository.active() if s.media is not None]
 
     def all_slides(self):
-        return Slide.query.order_by(Slide.order.asc(), Slide.id.asc()).all()
+        return self.repository.in_order()
 
     def get(self, slide_id):
-        return Slide.query.get(slide_id)
+        return self.repository.get_by_id(slide_id)
 
     def create(self, **data):
         slide = Slide(**data)
